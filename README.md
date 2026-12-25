@@ -4,8 +4,9 @@ Playbook, agent skill, and steering rules for AI-assisted **Cyberpunk 2077** cha
 
 ## Contents
 
+- [`AGENTS.md`](AGENTS.md) — Auto-loaded agent entrypoint routing all sessions to the latest steering rules and skill playbook.
 - [`STEERING.md`](STEERING.md) — Core guardrails, coordinate conventions, visual QA loop, and safety rules.
-- [`skills/cp2077-blender-char/SKILL.md`](skills/cp2077-blender-char/SKILL.md) — End-to-end engineering skill covering basehead sculpting, hair kitbashing & hood cages, garment tailoring, UV texture baking, matte fabric PBR, hard-surface cyberware, and zero-stretch ragdoll skinning.
+- [`skills/cp2077-blender-char/SKILL.md`](skills/cp2077-blender-char/SKILL.md) — End-to-end engineering skill covering basehead sculpting, hair kitbashing & hood cages, garment tailoring, UV texture baking, matte fabric PBR, hard-surface cyberware, zero-stretch ragdoll skinning, and WolvenKit packing.
 
 ## Prerequisites
 

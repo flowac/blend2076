@@ -99,9 +99,12 @@ Always re-measure on your active donor, but these baseline landmarks prevent com
   - Vanilla coats often have 150–200 unwelded UV-seam islands plus internal closed-torso lining and detached folded lapel overlays.
   - Delete detached folded lapel islands cleanly, trim lower-skirt inner lining below the crotch (`Z < 0.945`), and weld **only** coincident seam twins (`dist = 0.0008–0.0020 m` — never `>= 1 cm`, which collapses real faces!).
   - Compute smooth coat clearance against the smooth **basebody BVH** (`t0_000_wa_base__full`), never against a bumpy inner bodysuit with harness buckles/straps.
-- **Seamless Collar Sizing (Avoiding "Neck-Brace" & Back Holes):**
-  - Measure the exact target landmark (e.g., mask chin bottom `Z`) and raycast downward onto the coat's actual neckline (`front`, `sides`, `back` radii differ significantly!) to anchor the collar base `-1.5 cm` cleanly inside the coat shoulders/back.
-  - Shape a gentle S-curve from anchored base → slender neck waist → softly flared top rim so it sits cleanly **inside** bob hair with zero back hole and zero horizontal chest step.
+- **Seamless Collar Sizing (Avoiding "Neck-Brace", Rear-Shoulder Gaps & Back Holes):**
+  - Measure the exact target landmark (e.g., mask chin bottom `Z`) and pre-sample `coat_pre_bvh` across all 360° at outer flange and inner shoulder-join radii (`r_flange`, `r_join`).
+  - **Never clamp `z_b` below the rear-shoulder trapezius slope (`Z = 1.54–1.555` at `90°–150°` / `210°–270°`):** Doing so shrinks the collar inward *before* clearing the coat's shoulder opening (`r ≈ 0.085`), leaving a visible rear-shoulder gap. Instead, let the lower collar flange (`vf <= 0.30`) hug `coat_pre_bvh`'s exact raycast `Z` contour and tuck `vf = 0` inward along **both** `-Z` and `-radial` (`r_inward_tuck`) so steep upper-back walls completely conceal the bottom seam edge.
+  - Keep inner collar lining starting at shoulder-rim height (`z >= z_join - 4 mm`) so it never pokes through the coat back, sweep the back collar taller than the front rim while sitting cleanly **inside** bob hair, and verify with a dedicated zoomed **rear-3/4 shoulder close-up**.
+- **Single-Submesh Under-Garments Under Zipped Coats:**
+  - Inspect vanilla donor chunk counts before pairing garments under a tight coat: full bodysuits like `t1_022_wa_full__body_suit.mesh` are single-submesh (`1 chunk/LOD`), so bulky chest/shoulder harnesses cannot be hidden via `chunkMask` without hiding the legs too. Under a fully zipped long coat, pair with dedicated waist-down fitted pants designed to tuck into tall boots (e.g., `l1_050_wa_pants__high_boots.mesh`) and hide covered torso skin via body `chunkMask`.
 
 ---
 
@@ -145,13 +148,17 @@ Always re-measure on your active donor, but these baseline landmarks prevent com
 
 ## 7. WolvenKit Import, Packing & QA Checklist
 
-1. **Import GLBs:** Use `WolvenKit.CLI import -k` with matching vanilla template `.mesh` files and `-gp <GAME_DIR>`.
-2. **Material & Texture Wiring:**
+1. **Import GLBs (Flag Hygiene!):**
+   - Run `WolvenKit.CLI import <file.glb> -o <out_dir> -k` with the matching vanilla template `<file.mesh>` staged beside `<file.glb>` in `<out_dir>`.
+   - **Do NOT pass `-gp` / `--gamepath` to `WolvenKit.CLI import`** — `import` treats extra flags as positional input paths and fails (`Input path does not exist`). Reserve `--gamepath <GAME_DIR>` strictly for `WolvenKit.CLI export` (e.g., `.xbm` → `.png`).
+2. **Material, Submesh & Texture Wiring:**
+   - Inspect the exact submesh count and order inside every exported `.glb` before wiring the patcher so multi-slot assets (e.g., 2-slot leotard + crimson trim, 2-slot shorts + leggings, 2-slot coat + zipper, 5-slot exoskeleton) match 1:1 with `materialEntries` and `chunkMaterials`.
    - Convert baked 1024×1024 PNGs to `.xbm` textures and bind via `metal_base.remt` (`BaseColorScale = (1,1,1,1)`, `MetalnessScale = 0.0`, `RoughnessScale = 0.88–0.94` for matte cloth; `0.38 / 0.30` for satin painted metal).
-   - Verify every submesh slot count in the imported `.mesh` matches the material array in the `.app`/patcher.
+   - For simple re-textured vanilla shoes/garments (4 native LODs intact), clone the vanilla `.mesh` directly and swap only the target local material index to the custom `.xbm` instead of re-importing a LOD0-only mesh.
 3. **Component Visibility & `chunkMask`:**
-   - Hide body/inner-suit chunks fully covered by opaque outer garments via `chunkMask`.
-   - Set `LODMode = AlwaysVisible`, `ForceLODLevel = 0`, and `AutoHideDistance >= 50` on LOD0-only custom meshes.
+   - Verify body `chunkMask` explicitly matches exposed skin zones across all 4 LODs (e.g., neck + bare belly + hands `0,1,2,10` for cropped hoodies; bare chest/neck/abs `0,1,2` for open-chest exoskeletons; neck + hands `1,10` for fully zipped long coats).
+   - Match custom kitbashed hair's `hair_dangle` rig/animgraph to its donor family (e.g., `hh_043_wa__modern_bob_dangle_skeleton.rig` for `hh_043`-based bobs).
+   - Set `LODMode = AlwaysVisible`, `ForceLODLevel = 0`, and `AutoHideDistance >= 50` on every LOD0-only custom mesh so nothing vanishes at medium distance.
 4. **Verify End-to-End:**
-   - Run round-trip archive unpack + CR2W schema/material/path verification and any REDscript compile/self-tests.
+   - Run round-trip archive unpack + CR2W schema/material/path verification and automated compile/self-test suites.
    - Visually inspect both neutral poses and ragdoll/animation states in-game.

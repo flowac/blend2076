@@ -9,7 +9,7 @@ Follow these operational guardrails for all *Cyberpunk 2077* character, hair, ou
 
 ## 2. Blender MCP Hygiene
 - **Never call `bpy.ops.wm.read_factory_settings()`:** It tears down active addons and disconnects the live Blender MCP server. Clear scenes by removing objects, collections, and zero-user data blocks instead.
-- **Always verify visually before presenting:** Render a multi-angle turnaround (`Front | 3/4 | Side | Back` plus `Close-Up` for heads, collars, or hard-surface hardware) and inspect the PNG directly before claiming a pass is done.
+- **Always verify visually before presenting:** Render a multi-angle turnaround (`Front | 3/4 | Side | Back` plus `Close-Up` for heads/hardware and a zoomed `Rear-3/4` close-up for collars/shoulder seams) and inspect the PNG directly before claiming a pass is done.
 - **Measure, never guess:** Query exact vertex bounding boxes, neck/limb centerlines, mask boundaries, and armature bone `head_local` coordinates directly in `bpy` before writing offsets or cutoffs.
 
 ## 3. CP2077 Coordinate & Rig Conventions
@@ -25,5 +25,7 @@ Follow these operational guardrails for all *Cyberpunk 2077* character, hair, ou
   - `max_edge_stretch == 1.0` on every rigid hard-surface submesh (and no torso-to-arm stretching).
 
 ## 5. Packing & Verification Gate
-- **LOD visibility:** Set `LODMode = AlwaysVisible` and `ForceLODLevel = 0` on LOD0-only custom meshes so they never pop out at distance.
+- **WolvenKit CLI flag hygiene:** Run `WolvenKit.CLI import <file.glb> -o <out_dir> -k` **without** `-gp`/`--gamepath` (`--gamepath` is only for `export`).
+- **Submesh & under-garment parity:** Verify every exported GLB's submesh count/order matches its `.mesh` material slots 1:1, check body `chunkMask` against exposed skin zones (e.g., bare midriff or bare chest), and avoid single-submesh full bodysuits under tight coats when their upper torso cannot be masked out.
+- **LOD visibility:** Set `LODMode = AlwaysVisible` and `ForceLODLevel = 0` on every LOD0-only custom mesh so it never pops out at distance.
 - **Round-trip validation:** Verify every packed `.archive` via WolvenKit round-trip unpack/CR2W checks and automated script/self-test suites before finishing.
