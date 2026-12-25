@@ -83,8 +83,16 @@ Always re-measure on your active donor, but these baseline landmarks prevent com
 - **Crotch split:** `Z ≈ 0.940`; natural high waist: `Z ≈ 1.10–1.15`; underbust cropped hem: `Z ≈ 1.18–1.22`.
 
 ### Form-Fitting Leggings, Bodysuits & Cropped Tops
-- **Build Tight Leggings from Welded Vanilla Body Chunks:**
-  Shrinkwrapping baggy sweatpants (`l1_004`) opens unwelded crotch seams and leaves dropped-crotch artifacts. Instead, merge vanilla `submesh_02..06`, weld border seams (`remove_doubles`, `dist = 0.0025`), slice razor-straight waistband and ankle hems with `bmesh.ops.bisect_plane`, push outward `+3.4 mm` (tapering top 10 mm rim down to `+1.0 mm` against skin to eliminate shadow gaps), smooth-bridge the inner crotch outside `pelv_bvh`, and transfer nearest-vertex bone weights from the source body chunks.
+- **Build Tight Leggings from Welded Vanilla Body Chunks (Zero Ragdoll Kinking or Ankle Gaps):**
+  Shrinkwrapping baggy sweatpants (`l1_004`) opens unwelded crotch seams and leaves dropped-crotch artifacts. Instead, merge vanilla `submesh_02..06`, **immediately strip `bm.verts.layers.deform`** before `bm.to_mesh()` (otherwise concatenated chunks keep mismatched raw group indices, scrambling >80% of vertices into `>4` groups!), weld border seams (`remove_doubles`, `dist = 0.0025`), slice razor-straight waistband and ankle hems with `bmesh.ops.bisect_plane`, tuck the bottom ankle hem `~3 cm` cleanly inside the sneaker/boot collar (`Z = 0.068` with `+0.5 mm` radial push), push outward `+3.4 mm` on thighs/calves (tapering top 10 mm rim down to `+1.0 mm` against skin), and smooth-bridge the inner crotch outside `pelv_bvh`.
+- **Core-Bone Weight Collapse & Template Pruning (Eliminates Floating Sleeves & Stray Fingertip/Head Leaks):**
+  - Vanilla `t0_000_wa_base__full.glb` weights 75–90% of arm/leg vertices onto flat root-level deformation helper bones (`*_mscl_JNT`, `l_SHL_0_JNT`, `l_Wrist_*`, `l_thigh_*`, `l_calf_*`), and vanilla templates like `l1_004_wa_pants__sweatpants.mesh` retain stray `LeftHandIndex3`/`Head`/`Spine3` entries in `boneNames`.
+  - When transferring weights to custom sleeves or pants:
+    1. Strip `bm.verts.layers.deform` before `bm.to_mesh()` and call `dst_obj.vertex_groups.clear()` before assigning fresh weights.
+    2. Collapse all muscle helper bones cleanly onto the exact core `woman_base` bones (`Spine*`, `Left/RightShoulder/Arm/ForeArm` for boleros/jackets; strictly the 10 lower-body bones `Hips, Spine, Spine1, Spine2, Left/RightUpLeg, Left/RightLeg, Left/RightFoot` for pants/leggings).
+    3. Enforce strict left/right side isolation (`|x| > 0.155` on sleeves; `Z < 0.88` on legs), ramp ankle cuff weights smoothly from `LeftLeg`/`RightLeg` into `0.72 LeftFoot`/`RightFoot` across `Z = 0.068..0.155`, run 5–6 passes of topology-aware Laplacian weight smoothing, cap to `<= 4` groups per vertex, and normalize (`sum == 1.0`).
+    4. Prune unused bone entries from the WolvenKit template `.mesh` (`boneNames`, `boneRigMatrices`, `boneVertexEpsilons` in lockstep) before `WolvenKit.CLI import -k`.
+    5. **Post-export Pose Mode verification:** CP2077 `.mesh` GLBs import with flat unparented bones — temporarily parent the core hierarchy in `edit_bones` *after* exporting the GLB so you can lower arms `-46°` at her sides and flex knees `-75°` / ankles `±35°` to visually confirm zero sleeve detachment, zero knee kinking, and zero ankle gaps.
 - **Tucking Multi-Layer Garments:**
   When layering tights under micro-shorts (or bodysuits under coats), taper the inner garment's radial offset smoothly inside the outer layer (`+1.4 mm` under `+3.8 mm`) and hide fully covered body chunks via `chunkMask`.
 - **Cropped Hoodies & Sleeve Color Bands:**

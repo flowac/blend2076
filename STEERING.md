@@ -15,14 +15,14 @@ Follow these operational guardrails for all *Cyberpunk 2077* character, hair, ou
 ## 3. CP2077 Coordinate & Rig Conventions
 - **World axes:** `+Y` = Front, `-Y` = Back, `+X` = Character's **Right** (viewer's left in Front view), `-X` = Character's **Left** (viewer's right in Front view). Always distinguish anatomical vs. viewer left/right when interpreting feedback.
 - **Preserve JALI facial topology:** Never sculpt/retopologize a brand-new head topology. Deform vanilla baseheads with locked neck-border weights (`Z = 1.540..1.575`) and apply identical deltas to all shape keys plus brows/makeup overlays.
-- **Export hygiene:** Trim UV layers to `<= 2` (`UVMap`, `UVMap_1`), remove shape keys on clothing donors before `bmesh` edits, and strip stale donor `deform` layers before creating fresh vertex groups.
+- **Export hygiene:** Trim UV layers to `<= 2` (`UVMap`, `UVMap_1`), remove shape keys on clothing donors before `bmesh` edits, **always strip `bm.verts.layers.deform`** before `bm.to_mesh(me)`, and call `obj.vertex_groups.clear()` before weight transfer so stale donor indices never alias onto >4 scrambled groups.
 
 ## 4. Skinning & Ragdoll Gate
+- **Collapse deformation muscle bones (`*_mscl_JNT`, `*_0_JNT`) onto core `woman_base`/`man_base` bones for custom garments:** Basebody donors (`t0_000_wa_base__full`) carry root-level muscle helper bones; collapsing weights onto core skeleton bones (`Spine*`, `Left/RightShoulder/Arm/ForeArm`, `Hips`, `Left/RightUpLeg/Leg/Foot`) + pruning unused bones (`*Hand*`, `*Finger*`, `Head`, `Spine3` on pants) from the WolvenKit template `.mesh` prevents floating sleeves, stray fingertip leaks, and ragdoll knee/ankle kinking.
 - **No box-cutoff skinning on hard-surface limbs/armor:** Tag discrete rigid mechanical assemblies explicitly per component (`bone_tag` attribute preserved across `EDGE_SPLIT`) and map each rigid assembly to a single bone.
-- **Mandatory ragdoll stress test:** Before final GLB export on any custom-rigged or mecha mesh, pose the armature into extreme multi-axis ragdoll angles in Blender and assert:
-  - `stale_groups == 0`
-  - `unweighted_verts == 0`
-  - `max_edge_stretch == 1.0` on every rigid hard-surface submesh (and no torso-to-arm stretching).
+- **Mandatory pose & ragdoll stress test:** Before final GLB export on any custom-rigged garment or mecha mesh, temporarily parent the flat CP2077 `.glb` armature into `woman_base.rig` hierarchy (post-export only!), pose arms lowered at sides (`-46°`) / legs in extreme multi-axis ragdoll flexion (`±55–75°`), and assert:
+  - `stale_groups == 0`, `unweighted_verts == 0`, `verts_with_gt4_groups == 0`, `cross_side_bleed == 0`
+  - `max_edge_stretch == 1.0` on every rigid hard-surface submesh, snug sleeve-to-arm clearance (`<= 15 mm`), and zero ankle gap above shoes.
 
 ## 5. Packing & Verification Gate
 - **WolvenKit CLI flag hygiene:** Run `WolvenKit.CLI import <file.glb> -o <out_dir> -k` **without** `-gp`/`--gamepath` (`--gamepath` is only for `export`).
