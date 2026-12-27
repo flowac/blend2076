@@ -32,9 +32,9 @@ Follow these operational guardrails for all *Cyberpunk 2077* character, hair, ou
 - **`metal_base.remt` shader path guard (Patch 2.51):** Always use **`engine\materials\metal_base.remt`** (NEVER `base\materials\metal_base.remt`, which does not exist and renders 100% invisible in-game!), and explicitly bind `rRef:ITexture` slots `BaseColor`/`Metalness`/`Roughness` (and `Emissive` when emissive) to `engine\textures\small_white.xbm` (or a custom `.xbm`) and `Normal` to `engine\textures\small_flat_normal.xbm`.
 - **Round-trip validation:** Verify every packed `.archive` via WolvenKit round-trip unpack/CR2W checks and automated script/self-test suites before finishing.
 
-## 6. Multi-Agent Host Timeshare (`cp_lock.ps1` & `%LOCALAPPDATA%\cp_broker`)
-- **Coordinate shared host resources:** All local CP2077 workspaces (`cb2076`, `cb2078`, `cb2079`, `2076-chars`, `2076-voices`) share `%LOCALAPPDATA%\cp_broker` via `..\cb2078\tools\cp_lock.ps1`.
+## 6. Multi-Agent Host Timeshare (`..\cp-devkit\tools\cp_lock.ps1` & `%LOCALAPPDATA%\cp_broker`)
+- **Coordinate shared host resources:** All local CP2077 workspaces (`cb2076`, `cb2078`, `cb2079`, `2076-chars`, `2076-voices`) share `%LOCALAPPDATA%\cp_broker` via `..\cp-devkit\tools\cp_lock.ps1`.
 - **Interactive Blender MCP:** Hold `-LockProfile blender_mcp_session` (locks `workspace`, `desktop_ui`, `blender_mcp`, `gpu_exclusive`, checks `>= 1500 MiB` VRAM) with finite `-AcquireTimeoutSeconds 600 -MaxRunSeconds 900` during interactive Blender MCP work, and release promptly when done.
 - **Headless CPU Blender:** Use `-LockProfile blender_headless_cpu` for `blender --background --python` batch runs so they do not block or contend with GPU/game tests in sibling repos (and run unimpeded during human play).
-- **WolvenKit CLI:** Wrap export/import/pack jobs in `..\cb2078\tools\cp_lock.ps1 run -LockProfile wkit_export_import -Worktree "." -AcquireTimeoutSeconds 600 -MaxRunSeconds 900`.
+- **WolvenKit CLI:** Wrap export/import/pack jobs in `..\cp-devkit\tools\cp_lock.ps1 run -LockProfile wkit_export_import -Worktree "." -AcquireTimeoutSeconds 600 -MaxRunSeconds 900`.
 - **No nested lock upgrades:** Release `cp_lock.ps1 hold` leases before invoking `cp_lock.ps1 run` for another profile. Respect `HUMAN_PAUSE` (exit `20`) and Option 1 direct-launch unmanaged `Cyberpunk2077.exe` + 30s post-exit human cooldown (`human_activity.json`, exit `21`).

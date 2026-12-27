@@ -7,10 +7,10 @@ Before planning, sculpting, scripting, exporting, or packing any *Cyberpunk 2077
 3. [`README.md`](README.md) — Workspace directory layout and tool prerequisites.
 
 ## Multi-Agent Host Timeshare (`cp_lock.ps1`)
-All local CP2077 workspaces (`cb2076`, `cb2078`, `cb2079`, `2076-chars`, `2076-voices`) share `%LOCALAPPDATA%\cp_broker` via `..\cb2078\tools\cp_lock.ps1`:
-- **Blender MCP interactive sessions:** Acquire `-LockProfile blender_mcp_session` (`..\cb2078\tools\cp_lock.ps1 hold -LockProfile blender_mcp_session -Worktree "." -AcquireTimeoutSeconds 600 -MaxRunSeconds 900`) before using `blender_blender` MCP tools, and release immediately after your modeling/render pass completes.
+All local CP2077 workspaces (`cb2076`, `cb2078`, `cb2079`, `2076-chars`, `2076-voices`) share `%LOCALAPPDATA%\cp_broker` via `..\cp-devkit\tools\cp_lock.ps1` (see `../cp-devkit/docs/TIMESHARE_ARCHITECTURE.md`):
+- **Blender MCP interactive sessions:** Acquire `-LockProfile blender_mcp_session` (`..\cp-devkit\tools\cp_lock.ps1 hold -LockProfile blender_mcp_session -Worktree "." -AcquireTimeoutSeconds 600 -MaxRunSeconds 900`) before using `blender_blender` MCP tools, and release immediately after your modeling/render pass completes.
 - **Headless CPU Blender builds:** Prefer `blender --background --python <script>` under `-LockProfile blender_headless_cpu` so batch builds run in parallel with live game tests in sibling repos (and unimpeded during human play).
-- **WolvenKit CLI export/import/pack:** Wrap with `..\cb2078\tools\cp_lock.ps1 run -LockProfile wkit_export_import -Worktree "." -AcquireTimeoutSeconds 600 -MaxRunSeconds 900`.
+- **WolvenKit CLI export/import/pack:** Wrap with `..\cp-devkit\tools\cp_lock.ps1 run -LockProfile wkit_export_import -Worktree "." -AcquireTimeoutSeconds 600 -MaxRunSeconds 900`.
 - **No nested lock deadlocks:** Release any `blender_mcp_session` `hold` lease before invoking `cp_lock.ps1 run` for `wkit_export_import` or `gitl_live_test`. Respect `HUMAN_PAUSE` (exit `20`) and Option 1 direct-launch unmanaged `Cyberpunk2077.exe` + 30s post-exit human cooldown (`human_activity.json`, exit `21`).
 
 ## Continuous Learning Rule
