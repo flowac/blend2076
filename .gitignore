@@ -1,0 +1,31 @@
+# Blender work files, renders, and exported meshes/textures
+blend/
+glb/
+glb_mod/
+import_work/
+out_glb/
+out_mesh/
+out_tex/
+raw*/
+refs/
+renders/
+scripts/
+docs/
+tools/
+*.blend
+*.blend*
+*.glb
+*.png
+
+# Secrets, credentials, and environment files
+.env*
+*.pem
+*.key
+*.secret
+
+# Python / OS / temp artifacts
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.bak

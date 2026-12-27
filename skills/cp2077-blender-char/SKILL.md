@@ -27,6 +27,7 @@ Pass the game directory via CLI parameter/env var (`GAME_DIR`) rather than hardc
 
 1. **Safe Scene Reset (Never Reset Factory Settings):**
    Never call `bpy.ops.wm.read_factory_settings()` — it disables the MCP server and CP2077 addon. Remove objects, non-root collections, and orphan datablocks (`meshes`, `armatures`, `materials`, `cameras`, `lights`, `curves`, `images`) manually.
+   - **Host Timeshare (`tools/cp_lock.ps1`):** Acquire `cp_lock.ps1 hold -LockProfile blender_mcp_session -Worktree "." -AcquireTimeoutSeconds 600 -MaxRunSeconds 900` for interactive Blender MCP sessions (respects `HUMAN_PAUSE` exit `20` and Option 1 direct-launch unmanaged `Cyberpunk2077.exe` + 30s post-exit human cooldown exit `21`); use `-LockProfile blender_headless_cpu` for batch `--background` runs and `-LockProfile wkit_export_import` for WolvenKit CLI jobs (both run unimpeded during human play). Never nest `cp_lock.ps1 run` inside an active `hold` lease.
 2. **Coordinate System:**
    - `+Y` = Front, `-Y` = Back, `+Z` = Up.
    - `+X` = Character's **Right** (viewer's left in Front render).
@@ -161,7 +162,7 @@ Always re-measure on your active donor, but these baseline landmarks prevent com
    - **Do NOT pass `-gp` / `--gamepath` to `WolvenKit.CLI import`** — `import` treats extra flags as positional input paths and fails (`Input path does not exist`). Reserve `--gamepath <GAME_DIR>` strictly for `WolvenKit.CLI export` (e.g., `.xbm` → `.png`).
 2. **Material, Submesh & Texture Wiring:**
    - Inspect the exact submesh count and order inside every exported `.glb` before wiring the patcher so multi-slot assets (e.g., 2-slot leotard + crimson trim, 2-slot shorts + leggings, 2-slot coat + zipper, 5-slot exoskeleton) match 1:1 with `materialEntries` and `chunkMaterials`.
-   - Convert baked 1024×1024 PNGs to `.xbm` textures and bind via `metal_base.remt` (`BaseColorScale = (1,1,1,1)`, `MetalnessScale = 0.0`, `RoughnessScale = 0.88–0.94` for matte cloth; `0.38 / 0.30` for satin painted metal).
+   - Convert baked 1024×1024 PNGs to `.xbm` textures and bind via **`engine\materials\metal_base.remt`** (NEVER `base\materials\metal_base.remt`, which does not exist and renders 100% invisible in-game!) with explicit `BaseColor`/`Metalness`/`Roughness` (and `Emissive` when emissive) texture refs (`engine\textures\small_white.xbm` or custom `.xbm`) plus `Normal` (`engine\textures\small_flat_normal.xbm`), using `BaseColorScale = (1,1,1,1)`, `MetalnessScale = 0.0`, `RoughnessScale = 0.88–0.94` for matte cloth or `0.38 / 0.30` for satin painted metal.
    - For simple re-textured vanilla shoes/garments (4 native LODs intact), clone the vanilla `.mesh` directly and swap only the target local material index to the custom `.xbm` instead of re-importing a LOD0-only mesh.
 3. **Component Visibility & `chunkMask`:**
    - Verify body `chunkMask` explicitly matches exposed skin zones across all 4 LODs (e.g., neck + bare belly + hands `0,1,2,10` for cropped hoodies; bare chest/neck/abs `0,1,2` for open-chest exoskeletons; neck + hands `1,10` for fully zipped long coats).
