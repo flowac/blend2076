@@ -16,3 +16,7 @@ All local CP2077 workspaces (`cb2076`, `cb2078`, `cb2079`, `2076-chars`, `2076-v
 ## Continuous Learning Rule
 - Whenever a build, render, ragdoll test, or WolvenKit pack uncovers a new pitfall, flag quirk, or better geometry/PBR technique, **update `STEERING.md` and `skills/cp2077-blender-char/SKILL.md` in the same session** so future runs inherit it automatically.
 - Keep all committed docs 100% free of hardcoded local/absolute paths, usernames, personal emails, or secrets.
+
+## Runtime Coexistence & Pre-Commit Hygiene
+- **Antigravity vs Kimi Coexistence:** See `../cp-devkit/AGENTS.md` and `../cp-devkit/.kimi/README.md`. Antigravity uses `~/.gemini/config` + `../cp-devkit/{skills,agents,rules}`; Kimi Code uses `~/.kimi-code` + `../cp-devkit/.kimi`. Use only the paths belonging to your current runtime and never modify the other runtime's config. In Kimi `/skill:pi` runs, each fresh `pi-author` self-tests atomic probes and self-checks contact sheets first via `Read`, while `pi-verify` runs the final sign-off gate.
+- **Pre-Commit Hygiene Gate:** Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ..\cp-devkit\tools\check_repo_hygiene.ps1 -RepoRoot .` before committing or pushing (also enforced automatically on staged commits by the managed `.git/hooks/pre-commit` hook).

@@ -29,3 +29,12 @@ __pycache__/
 *.log
 *.tmp
 *.bak
+
+# Parallel agent/Kimi runtime scratch & stray saves
+.claude/
+.gemini/
+.cursor/
+.kimi/
+.kimi-code/
+*.sav
+b2_save_slot.txt
